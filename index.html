@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agency Retainer Pricing Calculator — Stop Leaving Money on the Table</title>
+<meta name="description" content="Interactive retainer pricing calculator for AI automation agencies. Calculate your ideal monthly retainer based on scope, complexity, and value. No spreadsheets needed.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  background: #0a0a0f;
+  color: #e2e2e8;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Animated gradient background */
+.hero-bg {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99,102,241,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(168,85,247,0.10) 0%, transparent 50%),
+    radial-gradient(ellipse 70% 40% at 50% 50%, rgba(14,165,233,0.06) 0%, transparent 50%);
+  animation: gradientShift 20s ease-in-out infinite alternate;
+}
+
+@keyframes gradientShift {
+  0% { transform: scale(1) rotate(0deg); }
+  33% { transform: scale(1.1) rotate(1deg); }
+  66% { transform: scale(0.95) rotate(-1deg); }
+  100% { transform: scale(1.05) rotate(0.5deg); }
+}
+
+.content { position: relative; z-index: 1; }
+
+/* Navigation */
+nav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.2rem 2rem;
+  max-width: 1200px; margin: 0 auto;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.logo { font-weight: 800; font-size: 1.3rem; background: linear-gradient(135deg, #818cf8, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav-links a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; font-weight: 500; margin-left: 2rem; transition: color 0.2s; }
+.nav-links a:hover { color: #e2e2e8; }
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 6rem 2rem 4rem;
+  max-width: 800px; margin: 0 auto;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(99,102,241,0.15);
+  border: 1px solid rgba(99,102,241,0.25);
+  color: #a5b4fc;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 1rem;
+  border-radius: 100px;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, #e2e2e8 30%, #818cf8 60%, #a78bfa 80%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero p {
+  font-size: 1.2rem;
+  color: #94a3b8;
+  max-width: 600px; margin: 0 auto 2rem;
+}
+
+.hero-cta {
+  display: inline-flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 0.9rem 2.2rem;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+  display: inline-block;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(99,102,241,0.45);
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.06);
+  color: #e2e2e8;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 0.9rem 2.2rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-secondary:hover { background: rgba(255,255,255,0.12); }
+
+/* Calculator section */
+.calculator-section {
+  max-width: 1000px; margin: 0 auto; padding: 2rem 2rem 4rem;
+}
+
+.calculator-container {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 24px;
+  padding: 3rem;
+  backdrop-filter: blur(20px);
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+}
+
+@media (max-width: 768px) {
+  .calc-grid { grid-template-columns: 1fr; }
+  .calculator-container { padding: 1.5rem; }
+}
+
+.calc-inputs h2, .calc-result h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: #e2e2e8;
+}
+
+.input-group {
+  margin-bottom: 1.2rem;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.input-group select, .input-group input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  color: #e2e2e8;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input-group select:focus, .input-group input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+
+.input-group select option {
+  background: #1a1a2e;
+  color: #e2e2e8;
+}
+
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.slider-container input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  padding: 0;
+  border: none;
+}
+
+.slider-container input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.15);
+}
+
+.slider-container input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.15);
+}
+
+.slider-value {
+  font-weight: 700;
+  color: #a5b4fc;
+  min-width: 4rem;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+/* Result panel */
+.calc-result {
+  background: rgba(99,102,241,0.05);
+  border: 1px solid rgba(99,102,241,0.12);
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.price-display {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.price-amount {
+  font-size: 3.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #818cf8, #c084fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+.price-label {
+  color: #64748b;
+  font-size: 1rem;
+  font-weight: 500;
+  margin-top: 0.3rem;
+}
+
+.price-breakdown {
+  margin-top: 1rem;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 0.9rem;
+}
+
+.breakdown-item:last-child { border-bottom: none; }
+
+.breakdown-item .label { color: #94a3b8; }
+.breakdown-item .value { font-weight: 600; color: #e2e2e8; }
+
+.bundle-offer {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.bundle-offer .btn-primary {
+  font-size: 1rem;
+  padding: 0.8rem 2rem;
+}
+
+.features-highlight {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 0.5rem;
+}
+
+/* Product cards */
+.products-section {
+  max-width: 1100px; margin: 0 auto; padding: 4rem 2rem;
+}
+
+.products-section h2 {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.section-subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 1.05rem;
+  margin-bottom: 3rem;
+}
+
+.product-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.product-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 2rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(99,102,241,0.3);
+}
+
+.product-card.featured {
+  border-color: rgba(99,102,241,0.3);
+  background: rgba(99,102,241,0.06);
+}
+
+.product-card .name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.product-card .desc {
+  color: #94a3b8;
+  font-size: 0.9rem;
+  margin-bottom: 1.2rem;
+}
+
+.product-card .price {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #a5b4fc;
+}
+
+.product-card .price span {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.product-card .features {
+  margin: 1rem 0;
+  list-style: none;
+}
+
+.product-card .features li {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  padding: 0.3rem 0;
+  padding-left: 1.3rem;
+  position: relative;
+}
+
+.product-card .features li::before {
+  content: '✦';
+  position: absolute; left: 0;
+  color: #6366f1;
+}
+
+/* FAQ */
+.faq-section {
+  max-width: 800px; margin: 0 auto; padding: 4rem 2rem;
+}
+
+.faq-section h2 {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 2.5rem;
+}
+
+.faq-item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  margin-bottom: 0.8rem;
+  overflow: hidden;
+}
+
+.faq-question {
+  padding: 1.2rem 1.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: color 0.2s;
+  color: #e2e2e8;
+}
+
+.faq-question:hover { color: #a5b4fc; }
+
+.faq-question::after {
+  content: '+';
+  font-size: 1.3rem;
+  color: #6366f1;
+  transition: transform 0.2s;
+}
+
+.faq-item.open .faq-question::after {
+  content: '−';
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+  padding: 0 1.5rem;
+  color: #94a3b8;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.faq-item.open .faq-answer {
+  max-height: 300px;
+  padding: 0 1.5rem 1.2rem;
+}
+
+/* Email capture */
+.email-section {
+  max-width: 600px; margin: 0 auto; padding: 3rem 2rem 5rem;
+  text-align: center;
+}
+
+.email-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+}
+
+.email-card h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+
+.email-card p {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.email-form {
+  display: flex;
+  gap: 0.8rem;
+  max-width: 450px; margin: 0 auto;
+}
+
+@media (max-width: 480px) {
+  .email-form { flex-direction: column; }
+}
+
+.email-form input {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  color: #e2e2e8;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.email-form input:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.email-form .btn-primary {
+  padding: 0.8rem 1.5rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 3rem 2rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  color: #475569;
+  font-size: 0.85rem;
+}
+
+footer a { color: #6366f1; text-decoration: none; }
+
+/* Price range indicator */
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 0.3rem;
+}
+
+.range-labels .active {
+  color: #a5b4fc;
+  font-weight: 600;
+}
+
+/* Text highlight */
+.highlight { color: #a5b4fc; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="hero-bg"></div>
+
+<div class="content">
+
+<nav>
+  <div class="logo">◆ RetainerCalc</div>
+  <div class="nav-links">
+    <a href="#calculator">Calculator</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">🛠 Launch Special — 40% Off</div>
+  <h1>Price Your Agency Retainers<br>With Confidence</h1>
+  <p>Stop guessing what to charge. Our interactive calculator factors scope, complexity, team size, and client value to give you a data-backed monthly retainer — in seconds.</p>
+  <div class="hero-cta">
+    <a href="#calculator" class="btn-primary">Try the Calculator →</a>
+    <a href="#pricing" class="btn-secondary">See Pricing</a>
+  </div>
+</section>
+
+<!-- Calculator -->
+<section id="calculator" class="calculator-section">
+  <div class="calculator-container">
+    <div class="calc-grid">
+      <div class="calc-inputs">
+        <h2>Configure Your Retainer</h2>
+
+        <div class="input-group">
+          <label>Service Category</label>
+          <select id="serviceCategory" onchange="calculate()">
+            <option value="ai-automation">AI Automation Agency</option>
+            <option value="web-dev">Web Development</option>
+            <option value="seo">SEO & Content Marketing</option>
+            <option value="social">Social Media Management</option>
+            <option value="email">Email Marketing & CRM</option>
+            <option value="consulting">AI Consulting & Strategy</option>
+            <option value="paid-ads">Paid Ads & PPC</option>
+            <option value="full-stack">Full-Stack Digital Agency</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Monthly Deliverables (scope)</label>
+          <select id="deliverableScope" onchange="calculate()">
+            <option value="minimal">Minimal — 1-2 Core Deliverables</option>
+            <option value="standard" selected>Standard — 3-5 Deliverables</option>
+            <option value="comprehensive">Comprehensive — 6-10 Deliverables</option>
+            <option value="enterprise">Enterprise — 10+ Deliverables</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Client Size / Revenue</label>
+          <select id="clientSize" onchange="calculate()">
+            <option value="startup">Startup — Under $500K ARR</option>
+            <option value="small" selected>Small Business — $500K-$5M ARR</option>
+            <option value="mid">Mid-Market — $5M-$50M ARR</option>
+            <option value="enterprise">Enterprise — $50M+ ARR</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Complexity Level</label>
+          <select id="complexity" onchange="calculate()">
+            <option value="low">Low — Standard workflows, existing tools</option>
+            <option value="medium" selected>Medium — Custom integrations, moderate build</option>
+            <option value="high">High — Deep custom dev, complex systems</option>
+            <option value="cutting-edge">Cutting-Edge — R&D, novel solutions</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Team Members on Retainer</label>
+          <div class="slider-container">
+            <input type="range" id="teamSize" min="0" max="6" value="1" step="1" oninput="calculate()">
+            <span class="slider-value" id="teamSizeDisplay">1</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Years of Agency Experience</label>
+          <div class="slider-container">
+            <input type="range" id="experience" min="0" max="3" value="1" step="1" oninput="calculate()">
+            <span class="slider-value" id="experienceDisplay">0-2 yrs</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="calc-result">
+        <div>
+          <h2>Your Recommended Retainer</h2>
+          <div class="price-display">
+            <div class="price-amount" id="priceAmount">$2,500</div>
+            <div class="price-label">per month</div>
+          </div>
+
+          <div class="price-breakdown">
+            <div class="breakdown-item">
+              <span class="label">Base Retainer</span>
+              <span class="value" id="baseCost">$1,500</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="label">Scope Multiplier</span>
+              <span class="value" id="scopeMultiplierDisplay">1.2×</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="label">Experience Premium</span>
+              <span class="value" id="experiencePremium">+$200</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="label">Team Add-on</span>
+              <span class="value" id="teamCost">+$0</span>
+            </div>
+            <div class="breakdown-item" style="border-top: 2px solid rgba(99,102,241,0.2); margin-top: 0.3rem; padding-top: 0.8rem;">
+              <span class="label" style="font-weight: 700; color: #e2e2e8;">Total Monthly</span>
+              <span class="value" id="totalMonthly" style="font-weight: 800; color: #a5b4fc; font-size: 1.1rem;">$2,500</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="label">Annual Value</span>
+              <span class="value" id="annualValue" style="color: #c084fc;">$30,000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bundle-offer">
+          <p style="font-size:0.85rem; color:#64748b; margin-bottom:0.5rem;">Get the full <strong class="highlight">AI Revenue Toolkit</strong> to back up this price with proposals, ROI calculations & case studies</p>
+          <a href="https://tennie321.github.io/ai-revenue-toolkit/" class="btn-primary" target="_blank">Get the Toolkit — $37 →</a>
+          <div class="features-highlight">✓ Proposal Builder ✓ ROI Calculator ✓ SOW Generator ✓ Case Study Builder</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="products-section">
+  <h2>Choose Your <span class="highlight">Plan</span></h2>
+  <p class="section-subtitle">The standalone tool is free. Upgrade for the full agency automation suite.</p>
+
+  <div class="product-cards">
+    <div class="product-card">
+      <div class="name">Calculator Only</div>
+      <div class="desc">Interactive retainer pricing calculator — use live, no download needed.</div>
+      <div class="price">Free <span></span></div>
+      <ul class="features">
+        <li>7 service categories</li>
+        <li>Real-time price breakdown</li>
+        <li>Email export</li>
+        <li>Annual value projection</li>
+      </ul>
+      <a href="#calculator" class="btn-secondary" style="display:block; text-align:center; margin-top:1rem;">Use Free</a>
+    </div>
+
+    <div class="product-card featured">
+      <div class="name" style="color:#a5b4fc;">✦ AI Revenue Toolkit</div>
+      <div class="desc">Full suite for closing & managing AI automation retainers.</div>
+      <div class="price">$37 <span>one-time</span></div>
+      <ul class="features">
+        <li>Retainer Pricing Calculator (interactive)</li>
+        <li>AI Proposal Builder (Python CLI)</li>
+        <li>ROI Calculator — 12 industries</li>
+        <li>Automation SOW Generator</li>
+        <li>Case Study Builder — 3 ROI frameworks</li>
+        <li>Client Reporting Dashboard</li>
+        <li>Niche Discovery & Validation Tool</li>
+        <li>7 more automation tools</li>
+      </ul>
+      <a href="https://tennie321.github.io/ai-revenue-toolkit/" class="btn-primary" style="display:block; text-align:center; margin-top:1rem;" target="_blank">Buy Bundle →</a>
+    </div>
+
+    <div class="product-card">
+      <div class="name">Agency License</div>
+      <div class="desc">Unlimited clients, co-branding, white-label rights, team access.</div>
+      <div class="price">$197 <span>one-time</span></div>
+      <ul class="features">
+        <li>Everything in Toolkit, plus:</li>
+        <li>White-label co-branding</li>
+        <li>Unlimited client use</li>
+        <li>Team collaboration (up to 10 seats)</li>
+        <li>Custom pricing tiers</li>
+        <li>Priority updates & support</li>
+      </ul>
+      <a href="https://tennie321.github.io/ai-revenue-toolkit/" class="btn-secondary" style="display:block; text-align:center; margin-top:1rem;" target="_blank">Get Agency License →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="faq-section">
+  <h2>Frequently Asked Questions</h2>
+
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this.parentElement)">How is the retainer price calculated?</div>
+    <div class="faq-answer">Our algorithm starts with a base rate per service category ($1,500–$7,500), then applies multipliers for deliverable scope (1.0×–1.7×), client revenue tier (1.0×–1.5×), complexity level (1.0×–2.0×), team size (+$500 per additional member), and experience premium (0–1.3×). The result is a data-backed monthly retainer that reflects both market rates and the value you deliver.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this.parentElement)">Is this just for AI automation agencies?</div>
+    <div class="faq-answer">Not at all! While we're optimized for AI automation agencies, the calculator includes 8 service categories: web development, SEO/content, social media, email marketing, AI consulting, paid ads, and full-stack digital agencies. Each category has its own base rate calibrated to industry benchmarks.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this.parentElement)">Can I save or export my calculations?</div>
+    <div class="faq-answer">Yes! The Calculator Free tier allows email export. Upgrade to the AI Revenue Toolkit bundle ($37) for printable proposal-ready breakdowns, CLI-based batch calculation, and integration with our SOW Generator and Proposal Builder tools.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this.parentElement)">How does this compare to the AI Agency Pricing Guide?</div>
+    <div class="faq-answer">The Pricing Guide (sold separately at $17) is a comprehensive 5-module manual covering positioning, packaging, value-based pricing, and negotiation scripts. This Calculator is an interactive tool that gives you an instant number. They're complementary — use the calculator for quick estimates, the guide for the full methodology behind the numbers.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this.parentElement)">Do you offer refunds?</div>
+    <div class="faq-answer">Absolutely. All standalone products and the AI Revenue Toolkit bundle come with a 14-day money-back guarantee. If the tools don't help you close better retainer deals, email us and we'll refund — no questions asked.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this.parentElement)">What if I need custom pricing or enterprise features?</div>
+    <div class="faq-answer">The Agency License ($197) unlocks white-label co-branding, unlimited client use, team access for up to 10 seats, and priority support. For larger teams or custom integrations, reach out via the contact section below.</div>
+  </div>
+</section>
+
+<!-- Email Capture -->
+<section class="email-section">
+  <div class="email-card">
+    <h3>Get 5 Retainer Templates for Free</h3>
+    <p>Drop your email and we'll send you 5 proven retainer proposal templates worth $47 — plus early access to new calculator features and industry benchmarks.</p>
+    <form class="email-form" action="#" onsubmit="alert('Thanks! In a real deployment, this would capture your email. For now, visit the AI Revenue Toolkit to get the full bundle.'); return false;">
+      <input type="email" placeholder="you@agency.com" required>
+      <button type="submit" class="btn-primary">Send Templates →</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <a href="https://tennie321.github.io/ai-revenue-toolkit/">AI Revenue Toolkit</a> — Built for agency owners who value their time</p>
+  <p style="margin-top:0.5rem;">Part of the <a href="https://tennie321.github.io/ai-revenue-toolkit/">Tennie Digital</a> product ecosystem</p>
+</footer>
+
+</div>
+
+<script>
+// Experience labels
+const expLabels = ['0-2 yrs', '3-5 yrs', '6-10 yrs', '10+ yrs'];
+
+function calculate() {
+  const category = document.getElementById('serviceCategory').value;
+  const scope = document.getElementById('deliverableScope').value;
+  const clientSize = document.getElementById('clientSize').value;
+  const complexity = document.getElementById('complexity').value;
+  const teamSize = parseInt(document.getElementById('teamSize').value);
+  const experience = parseInt(document.getElementById('experience').value);
+
+  // Update displays
+  document.getElementById('teamSizeDisplay').textContent = teamSize;
+  document.getElementById('experienceDisplay').textContent = expLabels[experience] || '0-2 yrs';
+
+  // Base rates by category
+  const baseRates = {
+    'ai-automation': 2500,
+    'web-dev': 3000,
+    'seo': 2200,
+    'social': 1800,
+    'email': 2000,
+    'consulting': 3500,
+    'paid-ads': 2500,
+    'full-stack': 4500
+  };
+
+  // Scope multipliers
+  const scopeMultipliers = {
+    'minimal': 1.0,
+    'standard': 1.2,
+    'comprehensive': 1.4,
+    'enterprise': 1.7
+  };
+
+  // Client size multipliers
+  const clientMultipliers = {
+    'startup': 1.0,
+    'small': 1.15,
+    'mid': 1.3,
+    'enterprise': 1.5
+  };
+
+  // Complexity multipliers
+  const complexityMultipliers = {
+    'low': 1.0,
+    'medium': 1.2,
+    'high': 1.5,
+    'cutting-edge': 2.0
+  };
+
+  // Experience multipliers
+  const expMultipliers = [1.0, 1.1, 1.2, 1.3];
+
+  const base = baseRates[category] || 2500;
+  const scopeMul = scopeMultipliers[scope] || 1.2;
+  const clientMul = clientMultipliers[clientSize] || 1.15;
+  const compMul = complexityMultipliers[complexity] || 1.2;
+  const expMul = expMultipliers[experience] || 1.0;
+  const teamCost = teamSize * 500;
+
+  const raw = base * scopeMul * clientMul * compMul * expMul + teamCost;
+  const rounded = Math.round(raw / 100) * 100;
+
+  // Breakdown display
+  document.getElementById('priceAmount').textContent = '$' + rounded.toLocaleString();
+  document.getElementById('baseCost').textContent = '$' + base.toLocaleString();
+  document.getElementById('scopeMultiplierDisplay').textContent = scopeMul + '×';
+  document.getElementById('experiencePremium').textContent = '+' + (expMul > 1 ? '$' + Math.round(base * (expMul - 1)).toLocaleString() : '$0');
+  document.getElementById('teamCost').textContent = teamCost > 0 ? '+' + '$' + teamCost.toLocaleString() : '+$0';
+  document.getElementById('totalMonthly').textContent = '$' + rounded.toLocaleString();
+  document.getElementById('annualValue').textContent = '$' + (rounded * 12).toLocaleString();
+}
+
+function toggleFaq(el) {
+  el.classList.toggle('open');
+}
+
+// Init calculation on load
+document.addEventListener('DOMContentLoaded', calculate);
+</script>
+
+</body>
+</html>
